@@ -1,0 +1,12 @@
+# Wzorzec do adaptacji i jawnego włączenia w Starter Packu; nie jest aktywny w tym repo.
+# Wymaga Pythona 3, uv i POSIX (Linux/macOS); Windows wymaga osobnego adaptera.
+# Uruchamiaj proces: python3 ./templates/worktree-processes.py start COMMAND [ARG...]
+# Jeden proces wraz z grupą na worktree; procesy odłączające się od grupy są poza zakresem.
+scripts:
+  setup: |
+    set -eu
+    ./scripts/preflight.sh
+    if [ -f pyproject.toml ]; then uv sync; fi
+  archive: |
+    set -eu
+    python3 ./templates/worktree-processes.py stop
