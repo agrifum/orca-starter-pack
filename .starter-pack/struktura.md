@@ -4,8 +4,8 @@ Dodawaj element dopiero wtedy, gdy wystąpi jego powód. Skopiuj wzór z `.start
 
 | Powód | Element | Wzór i miejsce |
 |---|---|---|
-| Zasada, także tylko dla części plików | wiersz w `AGENTS.md`, w sekcji „Decyzje” (dodaj ją, jeśli jej nie ma); zakres podaj na początku, np. „W `test_*.py`: …” | bez wzoru |
 | Zasada, którą da się sprawdzić automatycznie i która nie może zawieść | wiersz w `AGENTS.md` oraz sprawdzenie w `scripts/testy.sh` | bez wzoru |
+| Zasada, także tylko dla części plików | wiersz w `AGENTS.md`, w sekcji „Decyzje” (dodaj ją, jeśli jej nie ma); zakres podaj na początku, np. „W `test_*.py`: …” | bez wzoru |
 | Ponad 10 zasad dla jednego typu plików | zasady ze ścieżkami (czyta je tylko Claude i nie zawsze, patrz niżej) | `zasada.md` → `.claude/rules/<temat>.md` |
 | Ta sama procedura jest potrzebna kolejny raz | skill | `skill.md` → `.agents/skills/<nazwa>/SKILL.md` oraz dowiązanie dla Claude: `ln -s ../../.agents/skills/<nazwa> .claude/skills/<nazwa>` |
 | Coś ma się dziać zawsze, bez proszenia | hook (tylko Claude) | `hook.sh` → `.claude/hooks/<nazwa>.sh` oraz wpis w `.claude/settings.json` |
