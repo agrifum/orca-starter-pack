@@ -91,6 +91,20 @@ class StarterTest(unittest.TestCase):
         self.git('commit', '-qam', 'b')
         self.assertEqual(self.hook('koniec.sh').returncode, 2)
 
+    def test_odcisk_z_dowiazaniem_do_folderu(self):
+        def odcisk():
+            w = subprocess.run([self.p / '.claude/hooks/stan.sh'], cwd=self.p, capture_output=True, text=True)
+            self.assertEqual(w.stderr, '')
+            return w.stdout
+        self.dolacz()
+        self.zapisz('.agents/skills/a/SKILL.md', 'x\n')
+        (self.p / '.claude/skills').mkdir()
+        (self.p / '.claude/skills/a').symlink_to('../../.agents/skills/a')
+        przed = odcisk()
+        self.assertEqual(przed, odcisk())
+        self.zapisz('.agents/skills/a/SKILL.md', 'y\n')
+        self.assertNotEqual(przed, odcisk())
+
     def test_dolaczenie_nie_nadpisuje(self):
         self.zapisz('AGENTS.md', 'moje\n')
         self.zapisz('.claude/settings.json', '{}\n')
