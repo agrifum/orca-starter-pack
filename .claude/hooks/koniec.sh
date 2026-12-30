@@ -9,6 +9,9 @@ teraz=$(.claude/hooks/stan.sh)
 if wynik=$(scripts/check.sh --szybko 2>&1); then
   mkdir -p "${plik%/*}"
   .claude/hooks/stan.sh > "$plik"
+  if [[ $wynik == *'testy projektu: NOT_RUN (limit 60 s)'* ]]; then
+    echo '{"systemMessage":"testy projektu: NOT_RUN (limit 60 s)."}'
+  fi
   exit 0
 fi
 # Druga nieudana próba z rzędu nie blokuje, żeby Claude nie utknął na błędzie, którego nie może naprawić.

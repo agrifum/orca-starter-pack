@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # CO SPRAWDZA I PO CO. Hook działa z Twoimi uprawnieniami, więc ma być krótki.
+# Wymaga Pythona 3. Po skopiowaniu ustaw chmod +x .claude/hooks/NAZWA.sh.
 # Wpis w .claude/settings.json, w sekcji "hooks":
 #   "PostToolUse": [{ "matcher": "Edit|Write", "hooks": [
 #     { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/NAZWA.sh", "timeout": 30 }] }]

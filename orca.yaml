@@ -1,11 +1,17 @@
-# Orca uruchamia te polecenia przy tworzeniu i usuwaniu worktree. Wymaga Pythona 3 i systemu Linux lub macOS.
-# Proces pomocniczy: python3 scripts/worktree-processes.py start POLECENIE [ARG...] (jeden na worktree).
 scripts:
   setup: |
     set -eu
     ./scripts/preflight.sh
-    if [ -f uv.lock ]; then uv sync --locked; elif [ -f pyproject.toml ]; then uv sync; fi
-    if [ -f package-lock.json ]; then npm ci; fi
-  archive: |
-    set -eu
-    python3 scripts/worktree-processes.py stop
+    if [ -f uv.lock ]; then
+      command -v uv >/dev/null || { echo 'Brak uv. Zainstaluj uv, aby użyć uv.lock.' >&2; exit 1; }
+      uv sync --locked
+    fi
+    if [ -f package-lock.json ]; then
+      command -v npm >/dev/null || { echo 'Brak npm. Zainstaluj npm, aby użyć package-lock.json.' >&2; exit 1; }
+      npm ci
+    fi
+setupAgentStartupPolicy: wait-for-setup
+defaultTabs:
+  - title: Agent
+  - title: Git
+    command: git status --short --branch

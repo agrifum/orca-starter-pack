@@ -8,6 +8,7 @@ mkdir -p "$stany"
 find "$stany" -type f -mtime +30 -delete
 [[ -n $id && ! -e $stany/$id ]] && .claude/hooks/stan.sh > "$stany/$id"
 case $(scripts/opis-projektu.sh) in
+  'brak AGENTS.md') echo 'Brakuje AGENTS.md. Przed zmianami uzgodnij wspólne zasady projektu, korzystając z istniejących instrukcji i kodu.' ;;
   brak) echo 'Projekt ma kod, ale AGENTS.md nie ma jeszcze jego opisu. Jeśli zadanie zmienia pliki, zacznij od wykonania kroków z początku AGENTS.md. Przy samych pytaniach je pomiń.' ;;
   pusty) echo 'Nowy, pusty projekt. Gdy powstanie pierwszy kod, przed końcem zadania wykonaj kroki z początku AGENTS.md.' ;;
 esac
