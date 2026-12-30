@@ -9,7 +9,7 @@ import time
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'templates' / 'worktree-processes.py'
+SCRIPT = Path(__file__).resolve().parents[2] / 'scripts' / 'worktree-processes.py'
 
 
 @unittest.skipUnless(os.name == 'posix' and shutil.which('git'), 'requires POSIX and git')

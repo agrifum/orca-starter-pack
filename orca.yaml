@@ -1,0 +1,11 @@
+# Orca uruchamia te polecenia przy tworzeniu i usuwaniu worktree. Wymaga Pythona 3 i systemu Linux lub macOS.
+# Proces pomocniczy: python3 scripts/worktree-processes.py start POLECENIE [ARG...] (jeden na worktree).
+scripts:
+  setup: |
+    set -eu
+    ./scripts/preflight.sh
+    if [ -f uv.lock ]; then uv sync --locked; elif [ -f pyproject.toml ]; then uv sync; fi
+    if [ -f package-lock.json ]; then npm ci; fi
+  archive: |
+    set -eu
+    python3 scripts/worktree-processes.py stop
