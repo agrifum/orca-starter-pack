@@ -5,16 +5,22 @@
 
 1. Claude: uruchom `/init` narzędziem Skill. Inne narzędzia: przejrzyj projekt samodzielnie.
 2. Wynik zapisz w sekcjach poniżej, nie w `CLAUDE.md`. Plik `CLAUDE.md` ma zawierać tylko `@AGENTS.md`.
-3. Wpisz tylko to, czego nie widać od razu w kodzie i README: sprawdzone polecenia, decyzje, pułapki. Bez zgadywania i bez powtarzania README. Pustą sekcję usuń.
+3. Komentarze w sekcjach mówią, co wpisać. Pomiń opis architektury i to, co jest w README lub widać w kodzie. Bez zgadywania. Pustą sekcję usuń.
 4. Wpisz polecenie testów do `scripts/testy.sh`. Jeśli README nadal opisuje Orca Starter Pack, zastąp je opisem projektu.
 5. Usuń cały ten blok razem z oboma komentarzami HTML: pierwszym i ostatnim.
 <!-- KONIEC-BLOKU -->
 
-## Projekt
-
 ## Polecenia
 
+<!-- Sprawdzone polecenia, których nie ma w README: jeden test, uruchomienie na próbę bez skutków ubocznych. -->
+
+## Decyzje
+
+<!-- Ustalenia właściciela i odstępstwa od typowych rozwiązań, których nie widać w kodzie. -->
+
 ## Pułapki
+
+<!-- Co już zawiodło albo łatwo zepsuć, a nie widać tego w kodzie. Jeden wiersz na pułapkę. -->
 
 ## Zasady wspólne
 
@@ -23,3 +29,4 @@
 - Nie zapisuj sekretów ani artefaktów w repozytorium.
 - Niewykonane sprawdzenie oznacz `NOT_RUN`, nigdy `PASS`.
 - Gdy ten sam błąd lub ta sama poprawka powtórzy się, dopisz krótką zasadę w „Pułapkach”.
+- Zanim dodasz stałą zasadę dla części plików, skill, subagenta, hook lub MCP, przeczytaj `.starter-pack/struktura.md`.

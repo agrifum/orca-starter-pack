@@ -1,0 +1,14 @@
+# Sekrety
+.env
+.env.*
+!.env.example
+
+# Prywatne pliki Claude Code
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+
+# Artefakty
+__pycache__/
+.venv/
+node_modules/

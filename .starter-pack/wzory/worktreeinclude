@@ -1,0 +1,2 @@
+# Pliki pomijane przez Git, które mają trafić do nowych worktree. Składnia jak w .gitignore.
+SCIEZKA/DO/PLIKU

@@ -126,10 +126,68 @@ class StarterTest(unittest.TestCase):
         self.assertEqual((self.p / 'scripts/check.sh').read_text(), 'zmienione przez projekt\n')
         self.assertFalse((self.p / 'orca.yaml').exists())
 
+    def test_nowy_plik_szablonu_trafia_do_dolaczonego_projektu(self):
+        self.dolacz()
+        sumy = self.p / '.starter-pack/sumy.json'
+        d = json.loads(sumy.read_text())
+        del d['.gitignore']
+        sumy.write_text(json.dumps(d))
+        (self.p / '.gitignore').unlink()
+        (self.p / 'orca.yaml').unlink()
+        self.dolacz()
+        self.assertTrue((self.p / '.gitignore').exists())
+        self.assertFalse((self.p / 'orca.yaml').exists())
+
+    def test_aktualizuje_tylko_wspolne_zasady_w_agents_md(self):
+        self.dolacz()
+        nowy = (SZABLON / 'AGENTS.md').read_text()
+        wspolne = nowy[nowy.index('## Zasady wspólne'):]
+        stare = '## Zasady wspólne\n\n- Stara zasada.'
+        sumy = self.p / '.starter-pack/sumy.json'
+        d = json.loads(sumy.read_text())
+        d['AGENTS.md: Zasady wspólne'] = hashlib.sha256(stare.encode()).hexdigest()
+        sumy.write_text(json.dumps(d))
+        self.zapisz('AGENTS.md', '# Mój opis\n\n' + stare + '\n\n## Moje\n\n- x\n')
+        self.assertIn('AKTUALIZUJ AGENTS.md: Zasady wspólne', self.dolacz().stdout)
+        self.assertEqual((self.p / 'AGENTS.md').read_text(), '# Mój opis\n\n' + wspolne + '\n## Moje\n\n- x\n')
+        self.zapisz('AGENTS.md', wspolne + '- Moja zasada.\n')
+        self.assertIn('POMIŃ      AGENTS.md: Zasady wspólne', self.dolacz().stdout)
+        self.assertIn('Moja zasada', (self.p / 'AGENTS.md').read_text())
+
+    def test_gitignore_projektu_tylko_podpowiedz(self):
+        self.zapisz('.gitignore', '.env\n')
+        w = self.dolacz('--proba').stdout
+        self.assertIn('Dopisz do .gitignore projektu: .env.*, !.env.example, .claude/settings.local.json', w)
+        self.assertNotIn('Dopisz', self.dolacz().stdout.split('Dopisz do .gitignore')[0])
+        self.assertEqual((self.p / '.gitignore').read_text(), '.env\n')
+
     def test_wymaga_git(self):
         w = subprocess.run([sys.executable, '-B', SZABLON / 'scripts/dolacz.py', self.temp.name], capture_output=True, text=True)
         self.assertIn('git init', w.stderr)
         self.assertNotEqual(w.returncode, 0)
+
+
+class WzoryTest(unittest.TestCase):
+    WZORY = SZABLON / '.starter-pack/wzory'
+
+    def test_struktura_opisuje_kazdy_wzor(self):
+        opis = (SZABLON / '.starter-pack/struktura.md').read_text(encoding='utf-8')
+        for plik in self.WZORY.iterdir():
+            self.assertIn(f'`{plik.name}` →', opis)
+            self.assertLessEqual(len(plik.read_text(encoding='utf-8').splitlines()), 20, plik.name)
+
+    def test_naglowki_i_skladnia(self):
+        for nazwa, pola in (('zasada.md', ['paths']), ('skill.md', ['name', 'description']), ('subagent.md', ['name', 'description', 'tools', 'model'])):
+            tekst = (self.WZORY / nazwa).read_text(encoding='utf-8')
+            self.assertTrue(tekst.startswith('---\n'), nazwa)
+            naglowek = tekst.split('---\n')[1]
+            self.assertEqual([w.split(':')[0] for w in naglowek.splitlines() if not w.startswith(' ')], pola)
+        self.assertIn('mcpServers', json.loads((self.WZORY / 'mcp.json').read_text()))
+        subprocess.run(['bash', '-n', self.WZORY / 'hook.sh'], check=True)
+
+    def test_szablon_nie_ma_plikow_wczytywanych_na_zapas(self):
+        for nazwa in ('.claude/rules', '.claude/skills', '.claude/agents', '.agents', '.mcp.json', '.worktreeinclude'):
+            self.assertFalse((SZABLON / nazwa).exists(), nazwa)
 
 
 if __name__ == '__main__':

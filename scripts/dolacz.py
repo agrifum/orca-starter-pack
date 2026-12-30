@@ -6,6 +6,7 @@ Nie nadpisuje plików, które projekt miał wcześniej lub sam zmienił. Niczego
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -13,6 +14,7 @@ from pathlib import Path
 
 SZABLON = Path(__file__).resolve().parents[1]
 SUMY = '.starter-pack/sumy.json'
+SEKCJA = 'AGENTS.md: Zasady wspólne'
 
 
 def spis():
@@ -22,6 +24,17 @@ def spis():
 
 def suma(plik):
     return hashlib.sha256(plik.read_bytes()).hexdigest()
+
+
+def sekcja(plik):
+    """Sekcja „Zasady wspólne” z AGENTS.md albo pusty tekst."""
+    tekst = plik.read_text(encoding='utf-8') if plik.is_file() else ''
+    m = re.search(r'^## Zasady wspólne\n.*?(?=^## |\Z)', tekst, re.M | re.S)
+    return m[0].rstrip() if m else ''
+
+
+def suma_tekstu(tekst):
+    return hashlib.sha256(tekst.encode()).hexdigest()
 
 
 def plan(cel):
@@ -40,7 +53,7 @@ def plan(cel):
         elif nazwa == 'AGENTS.md' and ma_wlasny_opis:
             wynik.append(('POMIŃ', nazwa, 'projekt ma zasady w CLAUDE.md'))
         elif not plik.exists():
-            if rodzaj == 'projekt' and sumy:
+            if rodzaj == 'projekt' and nazwa in sumy:
                 wynik.append(('POMIŃ', nazwa, 'usunięty przez projekt'))
             else:
                 wynik.append(('DODAJ', nazwa, ''))
@@ -50,7 +63,18 @@ def plan(cel):
             wynik.append(('AKTUALIZUJ', nazwa, ''))
         else:
             wynik.append(('POMIŃ', nazwa, 'plik należy do projektu' if rodzaj == 'projekt' else 'zmieniony w projekcie'))
+    stara, nowa = sekcja(cel / 'AGENTS.md'), sekcja(SZABLON / 'AGENTS.md')
+    if stara and stara != nowa and not (cel / 'AGENTS.md').is_symlink():
+        zgodna = sumy.get(SEKCJA) == suma_tekstu(stara)
+        wynik.append(('AKTUALIZUJ', SEKCJA, '') if zgodna else ('POMIŃ', SEKCJA, 'zmieniona w projekcie; porównaj z szablonem'))
     return wynik, sumy
+
+
+def brakujace_wiersze(cel):
+    """Wzorce sekretów i plików prywatnych, których nie ma w .gitignore projektu."""
+    szablon = (SZABLON / '.gitignore').read_text(encoding='utf-8').split('# Artefakty')[0].splitlines()
+    ma = (cel / '.gitignore').read_text(encoding='utf-8').splitlines()
+    return [w for w in szablon if w and not w.startswith('#') and w not in ma]
 
 
 def main():
@@ -68,18 +92,26 @@ def main():
     for czynnosc, nazwa, powod in wynik:
         print(f'{czynnosc:<11}{nazwa}' + (f' ({powod})' if powod else ''))
         if czynnosc in ('DODAJ', 'AKTUALIZUJ') and not a.proba:
+            if nazwa == SEKCJA:
+                agents = cel / 'AGENTS.md'
+                agents.write_text(agents.read_text(encoding='utf-8').replace(sekcja(agents), sekcja(SZABLON / 'AGENTS.md')), encoding='utf-8')
+                continue
             (cel / nazwa).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(SZABLON / nazwa, cel / nazwa)
-    if a.proba:
-        return
-    # Suma zmienionego przez projekt pliku zostaje stara, więc kolejne dołączenie też go nie nadpisze.
-    for rodzaj, nazwa in spis():
-        if rodzaj == 'wspolny' and (cel / nazwa).is_file() and suma(cel / nazwa) == suma(SZABLON / nazwa):
-            sumy[nazwa] = suma(SZABLON / nazwa)
-    (cel / SUMY).parent.mkdir(exist_ok=True)
-    (cel / SUMY).write_text(json.dumps(sumy, indent=1, sort_keys=True) + '\n', encoding='utf-8')
-    if any(n == '.claude/settings.json' and c == 'POMIŃ' for c, n, _ in wynik):
+    if not a.proba:
+        # Suma zmienionego przez projekt pliku zostaje stara, więc kolejne dołączenie też go nie nadpisze.
+        for rodzaj, nazwa in spis():
+            if rodzaj != 'szablon' and (cel / nazwa).is_file() and suma(cel / nazwa) == suma(SZABLON / nazwa):
+                sumy[nazwa] = suma(SZABLON / nazwa)
+        if sekcja(cel / 'AGENTS.md') == sekcja(SZABLON / 'AGENTS.md'):
+            sumy[SEKCJA] = suma_tekstu(sekcja(SZABLON / 'AGENTS.md'))
+        (cel / SUMY).parent.mkdir(exist_ok=True)
+        (cel / SUMY).write_text(json.dumps(sumy, indent=1, sort_keys=True, ensure_ascii=False) + '\n', encoding='utf-8')
+    ustawienia = cel / '.claude/settings.json'
+    if ustawienia.exists() and 'hooks/koniec.sh' not in ustawienia.read_text(encoding='utf-8'):
         print(f'\nHooki nie działają: projekt ma własny .claude/settings.json. Dopisz do niego sekcję "hooks" z {SZABLON}/.claude/settings.json')
+    if (cel / '.gitignore').exists() and (brak := brakujace_wiersze(cel)):
+        print('\nDopisz do .gitignore projektu: ' + ', '.join(brak))
 
 
 if __name__ == '__main__':

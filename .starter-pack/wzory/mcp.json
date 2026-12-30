@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "NAZWA": {
+      "type": "http",
+      "url": "https://ADRES/mcp",
+      "headers": { "Authorization": "Bearer ${NAZWA_ZMIENNEJ}" }
+    }
+  }
+}

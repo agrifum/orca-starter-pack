@@ -18,6 +18,7 @@ Reguły ochrony gałęzi z `.github/rulesets` trzeba włączyć osobno w ustawie
 ## Pliki
 
 - `AGENTS.md`: jedyne miejsce na zasady projektu. `CLAUDE.md` tylko go dołącza.
+- `.starter-pack/struktura.md`: kiedy dodać zasadę, skill, hook, subagenta lub MCP i gdzie. Gotowe wzory są w `.starter-pack/wzory/`; agent ich sam nie wczytuje.
 - `scripts/testy.sh`: szybkie testy projektu.
 - `scripts/check.sh`: pełna kontrola przed PR (wymaga Dockera i `gitleaks`).
 - `.starter-pack/pliki.txt`: spis plików szablonu. Nowy plik szablonu trzeba do niego dopisać.
