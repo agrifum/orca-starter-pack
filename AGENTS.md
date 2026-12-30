@@ -7,7 +7,7 @@
 2. Wynik zapisz w sekcjach poniżej, nie w `CLAUDE.md`. Plik `CLAUDE.md` ma zawierać tylko `@AGENTS.md`.
 3. Wpisz tylko to, czego nie widać od razu w kodzie i README: sprawdzone polecenia, decyzje, pułapki. Bez zgadywania i bez powtarzania README. Pustą sekcję usuń.
 4. Wpisz polecenie testów do `scripts/testy.sh`. Jeśli README nadal opisuje Orca Starter Pack, zastąp je opisem projektu.
-5. Usuń ten blok razem ze znacznikiem w pierwszym wierszu.
+5. Usuń cały ten blok razem z oboma komentarzami HTML: pierwszym i ostatnim.
 <!-- KONIEC-BLOKU -->
 
 ## Projekt
