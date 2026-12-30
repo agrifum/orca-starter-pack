@@ -15,7 +15,7 @@ Reguły ochrony gałęzi z `.github/rulesets` trzeba włączyć osobno w ustawie
 
 1. Na początku sesji Claude hook `SessionStart` przypomina o brakującym opisie. Codex czyta instrukcje startowe w `AGENTS.md`.
 2. Gdy Claude kończy turę, hook `Stop` porównuje stan całego worktree ze stanem zapamiętanym dla sesji. Zmiany uruchamiają `scripts/check.sh --szybko`. Nieudana kontrola wraca do Claude jeden raz. Testy mają do 60 s. Przekroczenie limitu jest raportowane jako `NOT_RUN` bez blokowania.
-3. Orca czeka na zakończenie setupu przed startem agenta. Setup uruchamia `uv sync --locked` dla `uv.lock` i `npm ci` dla `package-lock.json`. Karty „Agent” i „Git” są zdefiniowane w `orca.yaml`.
+3. Orca czeka na zakończenie setupu przed startem agenta. Setup uruchamia `uv sync --locked` dla `uv.lock` i `npm ci` dla `package-lock.json`. Karty „Agent” i „Git” są zdefiniowane w `orca.yaml`. Przed pierwszym setupem zatwierdź polecenia z `orca.yaml` w Orce. Bez zgody Orca [pomija setup](https://orca.dev/docs/model/orca-yaml), także z opcją `--setup run`.
 
 ## Co instaluje dolacz.py
 
