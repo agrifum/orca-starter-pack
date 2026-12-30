@@ -1,0 +1,36 @@
+# Spis plików Starter Packa. Plik spoza spisu to plik projektu.
+# wspolny: skrypt dołączający kopiuje go i aktualizuje
+# projekt: kopiowany raz, potem należy do projektu
+# szablon: tylko w repozytorium szablonu
+# stan: zapis sum, dostarczany w szablonie i odświeżany przez instalator
+wspolny .claude/hooks/koniec.sh
+wspolny .claude/hooks/start.sh
+wspolny .claude/hooks/stan.sh
+wspolny .starter-pack/pliki.txt
+wspolny .starter-pack/struktura.md
+stan .starter-pack/sumy.json
+wspolny .starter-pack/wzory/archive.yaml
+wspolny .starter-pack/wzory/hook.sh
+wspolny .starter-pack/wzory/mcp.json
+wspolny .starter-pack/wzory/skill.md
+wspolny .starter-pack/wzory/subagent.md
+wspolny .starter-pack/wzory/worktree-processes.py
+wspolny .starter-pack/wzory/worktreeinclude
+wspolny .starter-pack/wzory/zasada.md
+wspolny scripts/check.sh
+wspolny scripts/opis-projektu.sh
+wspolny scripts/preflight.sh
+projekt .claude/settings.json
+projekt .gitignore
+projekt AGENTS.md
+projekt CLAUDE.md
+projekt orca.yaml
+projekt scripts/testy.sh
+szablon .github/ISSUE_TEMPLATE/bug_report.md
+szablon .github/pull_request_template.md
+szablon .github/rulesets/orca-ruleset-exp-branches.json
+szablon .github/rulesets/orca-ruleset-main.json
+szablon docs/zasady-starter-packa.md
+szablon scripts/dolacz.py
+szablon tests/starter/test_starter.py
+szablon tests/starter/test_worktree_processes.py

@@ -9,7 +9,7 @@ import time
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'templates' / 'worktree-processes.py'
+SCRIPT = Path(__file__).resolve().parents[2] / '.starter-pack' / 'wzory' / 'worktree-processes.py'
 
 
 @unittest.skipUnless(os.name == 'posix' and shutil.which('git'), 'requires POSIX and git')
@@ -24,7 +24,13 @@ class WorktreeProcessesTest(unittest.TestCase):
     def tearDown(self):
         for root in self.roots:
             self.run_cmd(root, 'stop', check=False)
+            shutil.rmtree(self.control_dir(root), ignore_errors=True)
         self.temp.cleanup()
+
+    @staticmethod
+    def control_dir(root):
+        key = hashlib.sha256(os.fsencode(os.path.realpath(root))).hexdigest()[:24]
+        return Path('/tmp') / f'orca-worktree-{os.getuid()}-{key}'
 
     def run_cmd(self, root, *args, check=True):
         return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=root, text=True,
@@ -52,8 +58,7 @@ class WorktreeProcessesTest(unittest.TestCase):
 
     def test_stale_socket_fails_closed(self):
         root = self.roots[0]
-        key = hashlib.sha256(os.fsencode(os.path.realpath(root))).hexdigest()[:24]
-        directory = Path('/tmp') / f'orca-worktree-{os.getuid()}-{key}'
+        directory = self.control_dir(root)
         directory.mkdir(mode=0o700, exist_ok=True)
         stale = directory / 'control.sock'
         stale.write_text('fixture')

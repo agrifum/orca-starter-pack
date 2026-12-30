@@ -1,0 +1,10 @@
+# Dodaj archive do istniejącej sekcji scripts w orca.yaml.
+scripts:
+  archive: |
+    if [ ! -f scripts/worktree-processes.py ]; then
+      echo 'Proces worktree: NOT_RUN (brak skryptu)'
+    elif ! command -v python3 >/dev/null; then
+      echo 'Proces worktree: NOT_RUN (brak python3)'
+    else
+      python3 scripts/worktree-processes.py stop
+    fi
