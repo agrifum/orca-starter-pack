@@ -29,4 +29,4 @@
 - Nie zapisuj sekretów ani artefaktów w repozytorium.
 - Niewykonane sprawdzenie oznacz `NOT_RUN`, nigdy `PASS`.
 - Gdy ten sam błąd lub ta sama poprawka powtórzy się, dopisz krótką zasadę w „Pułapkach”.
-- Zanim dodasz stałą zasadę dla części plików, skill, subagenta, hook lub MCP, przeczytaj `.starter-pack/struktura.md`.
+- Zanim dodasz stałą zasadę, skill, subagenta, hook lub MCP, przeczytaj `.starter-pack/struktura.md`.
